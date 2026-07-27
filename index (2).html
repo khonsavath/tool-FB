@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FB Video Publisher</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090f;
+  --s1: #0e1220;
+  --s2: #131828;
+  --s3: #1a2038;
+  --blue: #1877f2;
+  --blue2: #2d8ef5;
+  --blue3: #4facff;
+  --cyan: #00cfff;
+  --border: rgba(40,90,200,0.18);
+  --border2: rgba(40,90,200,0.32);
+  --text: #dce8ff;
+  --text2: #8ca0c8;
+  --text3: #4a5e88;
+  --green: #00e676;
+  --red: #ff4d6d;
+  --yellow: #ffd740;
+  --font: 'Outfit', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  font-family: var(--font);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 60px;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* BG Effects */
+.bg-mesh {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 600px 400px at 0% 0%, rgba(24,119,242,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 500px 400px at 100% 100%, rgba(0,207,255,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 400px 300px at 50% 50%, rgba(24,119,242,0.03) 0%, transparent 70%);
+}
+
+.grid-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(24,119,242,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(24,119,242,0.03) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+  width: 100%; max-width: 100%;
+  background: rgba(14,18,32,0.95);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  padding: 0 28px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+
+.logo {
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-box {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 0 20px rgba(24,119,242,0.4);
+}
+.logo-name { font-weight: 800; font-size: 17px; letter-spacing: -0.3px;
+  background: linear-gradient(90deg, #fff, var(--blue3));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.user-chip {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--s2); border: 1px solid var(--border2);
+  border-radius: 30px; padding: 6px 14px 6px 8px;
+  font-size: 13px; font-weight: 500;
+}
+.user-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+  overflow: hidden;
+}
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+#userInfo { display: none; }
+#logoutBtn {
+  background: none; border: none; color: var(--text2); cursor: pointer;
+  font-size: 11px; padding: 2px 6px; border-radius: 6px;
+  font-family: var(--font);
+  transition: all 0.2s;
+}
+#logoutBtn:hover { background: rgba(255,77,109,0.15); color: var(--red); }
+
+/* ===== MAIN WRAP ===== */
+.main {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 920px;
+  padding: 32px 20px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+/* ===== SETUP SCREEN ===== */
+#setupScreen {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 0;
+  min-height: calc(100vh - 60px);
+  animation: fadeIn 0.6s ease;
+}
+
+.setup-card {
+  background: var(--s1);
+  border: 1px solid var(--border2);
+  border-radius: 24px;
+  padding: 48px 44px;
+  width: 100%; max-width: 460px;
+  text-align: center;
+  position: relative; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+}
+.setup-card::before {
+  content:'';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--blue), var(--cyan), var(--blue), transparent);
+  background-size: 200%;
+  animation: shimmer 2.5s linear infinite;
+}
+@keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+
+.setup-icon {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, rgba(24,119,242,0.2), rgba(0,207,255,0.1));
+  border: 1.5px solid rgba(24,119,242,0.4);
+  border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; margin: 0 auto 24px;
+  box-shadow: 0 0 40px rgba(24,119,242,0.2);
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+@keyframes pulseGlow {
+  0%,100%{box-shadow:0 0 30px rgba(24,119,242,0.2)}
+  50%{box-shadow:0 0 50px rgba(24,119,242,0.4),0 0 70px rgba(0,207,255,0.15)}
+}
+.setup-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+.setup-sub { font-size: 14px; color: var(--text2); margin-bottom: 32px; line-height: 1.6; }
+
+.field-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--cyan); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px; text-align: left;
+}
+.field-label::before { content:''; width:16px; height:2px; background:var(--cyan); border-radius:2px; }
+
+.f-input {
+  width: 100%;
+  background: var(--s2);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: all 0.25s;
+  margin-bottom: 20px;
+}
+.f-input::placeholder { color: var(--text3); }
+.f-input:focus { border-color: var(--blue2); background: #131f38; box-shadow: 0 0 0 3px rgba(24,119,242,0.12); }
+
+.connect-btn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, var(--blue) 0%, #1256c8 100%);
+  border: none; border-radius: 13px;
+  color: #fff; font-family: var(--font);
+  font-size: 15px; font-weight: 700;
+  cursor: pointer; letter-spacing: 0.3px;
+  transition: all 0.3s;
+  position: relative; overflow: hidden;
+  box-shadow: 0 8px 28px rgba(24,119,242,0.35);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.connect-btn::before {
+  content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  transition: left 0.4s;
+}
+.connect-btn:hover::before { left:100%; }
+.connect-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(24,119,242,0.5); }
+.connect-btn:active { transform: translateY(0); }
+
+.hint { font-size: 12px; color: var(--text3); margin-top: 16px; line-height: 1.7; }
+.hint a { color: var(--blue3); text-decoration: none; }
+.hint a:hover { text-decoration: underline; }
+
+/* ===== COMPOSER SCREEN ===== */
+#composerScreen { display: none; animation: fadeIn 0.6s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+/* Section Header */
+.sec-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.sec-title {
+  font-size: 12px; font-weight: 700; letter-spacing: 1.8px;
+  text-transform: uppercase; color: var(--text2);
+  display: flex; align-items: center; gap: 8px;
+}
+.sec-title span.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+/* Panel */
+.panel {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 22px;
+  animation: fadeIn 0.6s ease both;
+}
+.panel:nth-child(2){animation-delay:0.1s}
+.panel:nth-child(3){animation-delay:0.2s}
+.panel:nth-child(4){animation-delay:0.3s}
+
+/* Page Selector */
+.page-selector-wrap { position: relative; }
+.page-select {
+  width: 100%;
+  background: var(--s2);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 40px 13px 16px;
+  color: var(--text);
+  font-family: var(--font); font-size: 14px; font-weight: 500;
+  outline: none; cursor: pointer;
+  appearance: none;
+  transition: all 0.25s;
+}
+.page-select:focus { border-color: var(--blue2); box-shadow: 0 0 0 3px rgba(24,119,242,0.12); }
+.select-arrow {
+  position: absolute; right: 14px; top: 50%;
+  transform: translateY(-50%); pointer-events: none;
+  color: var(--text2); font-size: 12px;
+}
+
+/* Caption Top */
+.caption-input {
+  width: 100%;
+  background: var(--s2);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-family: var(--font); font-size: 14px;
+  outline: none; resize: vertical;
+  min-height: 80px;
+  transition: all 0.25s;
+  line-height: 1.6;
+}
+.caption-input::placeholder { color: var(--text3); }
+.caption-input:focus { border-color: var(--blue2); background: #131f38; box-shadow: 0 0 0 3px rgba(24,119,242,0.12); }
+
+/* Media Row: Video + Image */
+.media-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.media-zone {
+  position: relative;
+  background: var(--s2);
+  border: 2px dashed var(--border2);
+  border-radius: 16px;
+  min-height: 220px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: pointer; overflow: hidden;
+  transition: all 0.3s;
+}
+.media-zone:hover { border-color: var(--blue2); background: rgba(24,119,242,0.05); }
+.media-zone.has-file { border-style: solid; border-color: var(--blue); }
+
+.media-zone input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+
+.zone-icon { font-size: 36px; margin-bottom: 10px; }
+.zone-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.zone-sub { font-size: 12px; color: var(--text2); text-align: center; padding: 0 12px; }
+
+.zone-preview {
+  position: absolute; inset: 0;
+  display: none;
+}
+.zone-preview.show { display: block; }
+.zone-preview video, .zone-preview img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.zone-preview-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 40%);
+  display: flex; align-items: flex-end; padding: 12px;
+}
+.zone-preview-name {
+  font-size: 11px; color: #fff; font-weight: 600;
+  font-family: var(--mono);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.zone-badge {
+  position: absolute; top: 10px; left: 10px; z-index: 2;
+  background: rgba(14,18,32,0.85); backdrop-filter: blur(8px);
+  border: 1px solid var(--border2);
+  border-radius: 8px; padding: 4px 10px;
+  font-size: 10px; font-weight: 700;
+  color: var(--cyan); letter-spacing: 1px; text-transform: uppercase;
+}
+
+.zone-remove {
+  position: absolute; top: 8px; right: 8px; z-index: 10;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(255,77,109,0.9);
+  border: none; color: #fff; cursor: pointer;
+  display: none; align-items: center; justify-content: center;
+  font-size: 13px; transition: all 0.2s;
+}
+.zone-remove:hover { background: var(--red); transform: scale(1.1); }
+.media-zone.has-file .zone-remove { display: flex; }
+
+/* Frame Text Bottom */
+.frame-wrap { position: relative; }
+.frame-label-top {
+  position: absolute; top: -10px; left: 16px; z-index: 2;
+  background: var(--s1);
+  padding: 0 8px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--yellow);
+}
+.frame-input {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(24,119,242,0.08), rgba(0,207,255,0.05));
+  border: 2px solid rgba(24,119,242,0.3);
+  border-radius: 14px;
+  padding: 20px 18px 16px;
+  color: var(--text);
+  font-family: var(--font); font-size: 14px;
+  outline: none; resize: vertical;
+  min-height: 70px;
+  transition: all 0.25s;
+  line-height: 1.6;
+}
+.frame-input::placeholder { color: var(--text3); }
+.frame-input:focus { border-color: var(--blue2); box-shadow: 0 0 0 3px rgba(24,119,242,0.12); }
+
+/* Progress Bar */
+.progress-wrap {
+  display: none;
+  flex-direction: column; gap: 8px;
+  padding: 16px;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-top: 4px;
+}
+.progress-wrap.show { display: flex; }
+.progress-top { display: flex; justify-content: space-between; align-items: center; }
+.progress-label { font-size: 13px; font-weight: 600; color: var(--text2); }
+.progress-pct { font-size: 13px; font-weight: 700; color: var(--cyan); font-family: var(--mono); }
+.progress-bar-bg {
+  height: 6px; background: var(--s3); border-radius: 10px; overflow: hidden;
+}
+.progress-bar {
+  height: 100%; border-radius: 10px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  width: 0%; transition: width 0.3s;
+  box-shadow: 0 0 10px rgba(0,207,255,0.4);
+}
+
+/* Status Toast */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+  background: var(--s1); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 14px 22px;
+  font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 999; max-width: 90%;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: rgba(0,230,118,0.4); }
+.toast.error { border-color: rgba(255,77,109,0.4); }
+
+/* Post Button */
+.post-btn {
+  width: 100%;
+  padding: 17px;
+  background: linear-gradient(135deg, var(--blue) 0%, #1056cc 60%, #0040a0 100%);
+  border: none; border-radius: 16px;
+  color: #fff; font-family: var(--font);
+  font-size: 16px; font-weight: 800;
+  cursor: pointer; letter-spacing: 0.3px;
+  transition: all 0.3s;
+  position: relative; overflow: hidden;
+  box-shadow: 0 10px 35px rgba(24,119,242,0.4);
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+}
+.post-btn::before {
+  content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent);
+  transition: left 0.5s;
+}
+.post-btn:hover::before { left: 100%; }
+.post-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 44px rgba(24,119,242,0.55); }
+.post-btn:active { transform: translateY(0); }
+.post-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+.post-btn-icon { font-size: 20px; }
+
+/* Spinner inline */
+.spin { display: inline-block; animation: spin 0.7s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* Char counter */
+.char-counter {
+  text-align: right; font-size: 11px; color: var(--text3);
+  font-family: var(--mono); margin-top: 6px;
+}
+.char-counter.warn { color: var(--yellow); }
+.char-counter.over { color: var(--red); }
+
+/* Post summary preview */
+.preview-panel {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 8px;
+}
+.preview-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 12px;
+}
+.preview-row {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--text2);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.preview-row:last-child { border-bottom: none; }
+.preview-row .icon { width: 28px; text-align: center; }
+.preview-val { color: var(--text); font-weight: 500; }
+
+/* Post Type Toggle */
+.post-type-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+.post-type-btn {
+  position: relative;
+  background: var(--s2);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 14px 16px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: center;
+  overflow: hidden;
+}
+.post-type-btn::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  border-radius: 16px 16px 0 0;
+  background: transparent;
+  transition: background 0.25s;
+}
+.post-type-btn.active-video {
+  border-color: var(--blue2);
+  background: rgba(24,119,242,0.08);
+}
+.post-type-btn.active-video::before {
+  background: linear-gradient(90deg, var(--blue), var(--blue3));
+}
+.post-type-btn.active-reel {
+  border-color: #c13584;
+  background: rgba(193,53,132,0.08);
+}
+.post-type-btn.active-reel::before {
+  background: linear-gradient(90deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+}
+.post-type-icon { font-size: 28px; margin-bottom: 8px; }
+.post-type-label {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  margin-bottom: 4px;
+}
+.post-type-sub { font-size: 11px; color: var(--text3); line-height: 1.5; }
+.post-type-badge {
+  display: inline-block;
+  font-size: 9px; font-weight: 800; letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 2px 8px; border-radius: 20px;
+  margin-top: 6px;
+}
+.badge-video { background: rgba(24,119,242,0.2); color: var(--blue3); }
+.badge-reel  { background: rgba(193,53,132,0.2); color: #f06292; }
+.badge-php   { background: rgba(120,80,220,0.22); color: #b39dff; }
+
+/* PHP active button */
+.post-type-btn.active-php {
+  border-color: #7850dc;
+  background: rgba(120,80,220,0.1);
+}
+.post-type-btn.active-php::before {
+  background: linear-gradient(90deg, #7850dc, #b39dff, #7850dc);
+}
+
+/* Reel post button variant */
+.post-btn.reel-mode {
+  background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  box-shadow: 0 10px 35px rgba(220,39,67,0.4);
+}
+.post-btn.reel-mode:hover {
+  box-shadow: 0 16px 44px rgba(220,39,67,0.55);
+}
+/* PHP post button variant */
+.post-btn.php-mode {
+  background: linear-gradient(135deg, #4a2da0 0%, #7850dc 50%, #9c6fff 100%);
+  box-shadow: 0 10px 35px rgba(120,80,220,0.45);
+}
+.post-btn.php-mode:hover {
+  box-shadow: 0 16px 44px rgba(120,80,220,0.65);
+}
+
+/* PHP Endpoint Panel */
+.php-panel {
+  display: none;
+  flex-direction: column; gap: 12px;
+  margin-top: 4px;
+}
+.php-panel.show { display: flex; }
+.php-input-row {
+  display: flex; gap: 10px; align-items: stretch;
+}
+.php-url-input {
+  flex: 1;
+  background: var(--s2);
+  border: 1.5px solid rgba(120,80,220,0.35);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  outline: none;
+  transition: all 0.25s;
+}
+.php-url-input::placeholder { color: var(--text3); }
+.php-url-input:focus { border-color: #7850dc; background: #131828; box-shadow: 0 0 0 3px rgba(120,80,220,0.15); }
+.php-hint {
+  font-size: 11px; color: var(--text3); line-height: 1.7;
+  padding: 10px 14px;
+  background: rgba(120,80,220,0.07);
+  border: 1px solid rgba(120,80,220,0.2);
+  border-radius: 10px;
+}
+.php-hint code { color: #b39dff; font-family: var(--mono); font-size: 10px; }
+
+/* chunk speed indicator */
+.speed-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600;
+  font-family: var(--mono);
+  color: var(--cyan);
+  padding: 3px 10px;
+  background: rgba(0,207,255,0.08);
+  border: 1px solid rgba(0,207,255,0.2);
+  border-radius: 20px;
+}
+
+/* Duration warning */
+.dur-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  color: var(--yellow); padding: 2px 8px;
+  background: rgba(255,215,64,0.1);
+  border: 1px solid rgba(255,215,64,0.25);
+  border-radius: 20px;
+  margin-top: 4px;
+  display: inline-block;
+}
+
+/* Batch Queue Panel */
+.batch-panel { border-color: rgba(0,207,255,0.35); }
+.batch-clear-btn {
+  background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.3);
+  color: var(--red); font-family: var(--font); font-size: 11px; font-weight: 700;
+  padding: 5px 12px; border-radius: 20px; cursor: pointer; transition: all 0.2s;
+}
+.batch-clear-btn:hover { background: rgba(255,77,109,0.2); }
+.batch-hint {
+  font-size: 11px; color: var(--text2); line-height: 1.7;
+  padding: 10px 14px; margin-bottom: 14px;
+  background: rgba(0,207,255,0.06); border: 1px solid rgba(0,207,255,0.2);
+  border-radius: 10px;
+}
+.batch-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.batch-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--s2); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 10px 12px;
+  transition: all 0.25s;
+}
+.batch-item.b-uploading { border-color: var(--blue2); background: rgba(24,119,242,0.08); }
+.batch-item.b-done { border-color: rgba(0,230,118,0.4); background: rgba(0,230,118,0.06); }
+.batch-item.b-error { border-color: rgba(255,77,109,0.4); background: rgba(255,77,109,0.06); }
+.batch-item-idx {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--s3); color: var(--text2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; font-family: var(--mono); flex-shrink: 0;
+}
+.batch-item-info { flex: 1; min-width: 0; }
+.batch-item-name {
+  font-size: 12px; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.batch-item-size { font-size: 10px; color: var(--text3); font-family: var(--mono); }
+.batch-item-status {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+  padding: 3px 10px; border-radius: 20px; flex-shrink: 0;
+  text-transform: uppercase; white-space: nowrap;
+}
+.status-waiting { background: rgba(140,160,200,0.12); color: var(--text2); }
+.status-uploading { background: rgba(24,119,242,0.18); color: var(--blue3); }
+.status-done { background: rgba(0,230,118,0.18); color: var(--green); }
+.status-error { background: rgba(255,77,109,0.18); color: var(--red); }
+.batch-item-remove {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(255,77,109,0.12); border: none; color: var(--red);
+  cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.batch-item-remove:hover { background: rgba(255,77,109,0.3); }
+.batch-progress-row {
+  font-size: 12px; font-weight: 700; color: var(--cyan); font-family: var(--mono);
+  text-align: center; margin-bottom: 12px;
+}
+.batch-btn-row { display: flex; gap: 10px; }
+.batch-post-btn {
+  flex: 1; padding: 15px;
+  background: linear-gradient(135deg, var(--cyan) 0%, #0090c8 100%);
+  border: none; border-radius: 13px;
+  color: #06121c; font-family: var(--font);
+  font-size: 14px; font-weight: 800; cursor: pointer;
+  transition: all 0.3s; box-shadow: 0 8px 26px rgba(0,207,255,0.3);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.batch-post-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(0,207,255,0.45); }
+.batch-post-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+.batch-stop-btn {
+  padding: 15px 20px;
+  background: rgba(255,77,109,0.15); border: 1.5px solid rgba(255,77,109,0.4);
+  color: var(--red); font-family: var(--font); font-weight: 700; font-size: 13px;
+  border-radius: 13px; cursor: pointer; transition: all 0.2s;
+}
+.batch-stop-btn:hover { background: rgba(255,77,109,0.28); }
+
+@media (max-width: 580px) {
+  .media-row { grid-template-columns: 1fr; }
+  .setup-card { padding: 32px 20px; }
+  .topbar { padding: 0 16px; }
+  .post-type-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+<div class="grid-bg"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-box">📤</div>
+    <div class="logo-name">FB Publisher</div>
+  </div>
+  <div id="userInfo" class="user-chip">
+    <div class="user-avatar" id="avatarWrap">👤</div>
+    <span id="userName" style="font-size:13px;color:var(--text2)">...</span>
+    <button id="logoutBtn" onclick="doLogout()">ចាក់ចេញ</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ===== SETUP SCREEN ===== -->
+  <div id="setupScreen">
+    <div class="setup-card">
+      <div class="setup-icon">🔗</div>
+      <div class="setup-title">ភ្ជាប់ Facebook</div>
+      <div class="setup-sub">
+        ដើម្បីចាប់ផ្ដើម ត្រូវបញ្ចូល <strong>App ID</strong> ពី Facebook Developer<br>
+        ហើយចុច <em>ភ្ជាប់</em> ដើម្បី Login
+      </div>
+
+      <div class="field-label">Facebook App ID</div>
+      <input class="f-input" id="appIdInput" type="text" placeholder="123456789012345" />
+
+      <button class="connect-btn" onclick="initFB()">
+        <span>🔵</span>
+        <span>ភ្ជាប់ជាមួយ Facebook</span>
+      </button>
+
+      <div class="hint">
+        📌 App ID ស្វែងរកបាននៅ <a href="https://developers.facebook.com/apps" target="_blank">developers.facebook.com/apps</a><br>
+        Permission ដែលត្រូវការ: <code style="color:var(--cyan);font-size:11px">pages_manage_posts · pages_read_engagement</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== COMPOSER SCREEN ===== -->
+  <div id="composerScreen">
+
+    <!-- 1. Page Selector -->
+    <div class="panel">
+      <div class="sec-head">
+        <div class="sec-title"><span class="dot"></span> ជ្រើស Facebook Page</div>
+      </div>
+      <div class="page-selector-wrap">
+        <select class="page-select" id="pageSelect">
+          <option value="">⏳ កំពុងទាញយក Pages...</option>
+        </select>
+        <div class="select-arrow">▾</div>
+      </div>
+    </div>
+
+    <!-- 1b. Post Type -->
+    <div class="panel">
+      <div class="sec-head">
+        <div class="sec-title"><span class="dot"></span> ប្រភេទ Post</div>
+      </div>
+      <div class="post-type-row">
+        <button class="post-type-btn active-video" id="typeVideoBtn" onclick="setPostType('video')">
+          <div class="post-type-icon">🎬</div>
+          <div class="post-type-label">Video</div>
+          <div class="post-type-sub">Post ជា Video ធម្មតា<br>នៅ Facebook Page</div>
+          <div class="post-type-badge badge-video">VIDEO POST</div>
+        </button>
+        <button class="post-type-btn" id="typeReelBtn" onclick="setPostType('reel')">
+          <div class="post-type-icon">🎞️</div>
+          <div class="post-type-label">Reel</div>
+          <div class="post-type-sub">Post ជា Facebook Reel<br>ទៅកាន់ Page</div>
+          <div class="post-type-badge badge-reel">REEL POST</div>
+        </button>
+        <button class="post-type-btn" id="typePhpBtn" onclick="setPostType('php')">
+          <div class="post-type-icon">🖥️</div>
+          <div class="post-type-label">PHP Upload</div>
+          <div class="post-type-sub">Upload តាម PHP Server<br>Endpoint (PE)</div>
+          <div class="post-type-badge badge-php">PHP · PE</div>
+        </button>
+      </div>
+
+      <!-- PHP Endpoint Panel -->
+      <div class="php-panel" id="phpPanel">
+        <div style="display:flex;align-items:center;gap:8px;margin-top:14px;margin-bottom:4px">
+          <span style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#b39dff">🖥️ PHP SERVER ENDPOINT (PE)</span>
+        </div>
+        <div class="php-input-row">
+          <input class="php-url-input" id="phpEndpointUrl" type="url"
+            placeholder="https://yourserver.com/upload_video.php" />
+        </div>
+        <div class="php-hint">
+          📌 PHP Server នឹងទទួល POST request ជាមួយ <code>multipart/form-data</code><br>
+          Fields: <code>video</code> (file), <code>access_token</code>, <code>page_id</code>, <code>description</code>, <code>title</code><br>
+          Server ត្រូវ Return JSON: <code>{"success":true,"video_id":"..."}</code> ឬ <code>{"error":"message"}</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Caption Top -->
+    <div class="panel">
+      <div class="sec-head">
+        <div class="sec-title"><span class="dot"></span> អត្ថបទខាងលើ (Caption)</div>
+      </div>
+      <textarea class="caption-input" id="captionTop" placeholder="សរសេរ Caption ឬ Title ខាងលើ Video..." oninput="updateCounter('captionTop','counterTop',63206)"></textarea>
+      <div class="char-counter" id="counterTop">0 / 63,206</div>
+    </div>
+
+    <!-- 3. Media: Video + Image -->
+    <div class="panel">
+      <div class="sec-head">
+        <div class="sec-title"><span class="dot"></span> Video &amp; រូបភាព</div>
+      </div>
+      <div class="media-row">
+
+        <!-- Video Zone -->
+        <div class="media-zone" id="videoZone">
+          <div class="zone-badge">VIDEO</div>
+          <input type="file" accept="video/*" id="videoFile" multiple onchange="handleVideo(this)">
+          <div id="videoPlaceholder" style="text-align:center;pointer-events:none">
+            <div class="zone-icon">🎬</div>
+            <div class="zone-title">ដាក់ Video</div>
+            <div class="zone-sub">MP4, MOV, AVI<br>Max <strong style="color:var(--yellow)">30 នាទី</strong> / 4GB<br>ជ្រើសបានរហូតដល់ <strong style="color:var(--cyan)">10 Video</strong> ក្នុងពេលតែមួយ</div>
+            <div class="dur-badge" id="durBadge" style="display:none"></div>
+          </div>
+          <div class="zone-preview" id="videoPreview">
+            <video id="videoEl" muted playsinline></video>
+            <div class="zone-preview-overlay">
+              <div class="zone-preview-name" id="videoName"></div>
+            </div>
+          </div>
+          <button class="zone-remove" onclick="removeMedia('video')">✕</button>
+        </div>
+
+        <!-- Image Zone (Right) -->
+        <div class="media-zone" id="imageZone">
+          <div class="zone-badge">IMAGE</div>
+          <input type="file" accept="image/*" id="imageFile" onchange="handleImage(this)">
+          <div id="imagePlaceholder" style="text-align:center;pointer-events:none">
+            <div class="zone-icon">🖼️</div>
+            <div class="zone-title">រូបភាពខាងស្ដាំ</div>
+            <div class="zone-sub">JPG, PNG, WEBP<br>Thumbnail / Cover</div>
+          </div>
+          <div class="zone-preview" id="imagePreview">
+            <img id="imageEl" alt="preview">
+            <div class="zone-preview-overlay">
+              <div class="zone-preview-name" id="imageName"></div>
+            </div>
+          </div>
+          <button class="zone-remove" onclick="removeMedia('image')">✕</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 3b. Batch Queue -->
+    <div class="panel batch-panel" id="batchPanel" style="display:none">
+      <div class="sec-head">
+        <div class="sec-title"><span class="dot"></span> 🗂️ Batch Queue — Post ជាបន្តបន្ទាប់</div>
+        <button class="batch-clear-btn" onclick="clearBatchQueue()">🗑️ សម្អាត</button>
+      </div>
+      <div class="batch-hint">
+        📌 Video ទាំងអស់ខាងក្រោមនឹងត្រូវ Post <strong>ជាបន្តបន្ទាប់ម្តងមួយៗ</strong> ដោយប្រើ Caption/Frame Text និង Page ដូចគ្នា។
+      </div>
+      <div class="batch-list" id="batchList"></div>
+      <div class="batch-progress-row" id="batchProgressRow" style="display:none">
+        <span id="batchProgressLabel">កំពុង Post: 0 / 0</span>
+      </div>
+      <div class="batch-btn-row">
+        <button class="batch-post-btn" id="batchPostBtn" onclick="doPostBatch()">
+          <span class="post-btn-icon">🚀</span><span>ចាប់ផ្ដើម Post Video ទាំងអស់ (Batch)</span>
+        </button>
+        <button class="batch-stop-btn" id="batchStopBtn" onclick="stopBatch()" style="display:none">⏹ បញ្ឈប់</button>
+      </div>
+    </div>
+
+    <!-- 4. Frame Text Bottom -->
+    <div class="panel">
+      <div class="sec-head">
+        <div class="sec-title"><span class="dot"></span> ស៊ុម អត្ថបទខាងក្រោម</div>
+      </div>
+      <div class="frame-wrap">
+        <div class="frame-label-top">📌 FRAME TEXT</div>
+        <textarea class="frame-input" id="frameText" placeholder="សរសេរ Description / Frame Text ខាងក្រោម Video..." oninput="updateCounter('frameText','counterFrame',63206)"></textarea>
+      </div>
+      <div class="char-counter" id="counterFrame">0 / 63,206</div>
+    </div>
+
+    <!-- 5. Preview Summary -->
+    <div class="panel" id="previewPanel" style="display:none">
+      <div class="preview-title">📋 Post Summary</div>
+      <div class="preview-row"><div class="icon">📄</div><div>Page: <span class="preview-val" id="pvPage">-</span></div></div>
+      <div class="preview-row"><div class="icon">🎬</div><div>Video: <span class="preview-val" id="pvVideo">-</span></div></div>
+      <div class="preview-row"><div class="icon">🖼️</div><div>Image: <span class="preview-val" id="pvImage">-</span></div></div>
+      <div class="preview-row"><div class="icon">📝</div><div>Caption: <span class="preview-val" id="pvCaption">-</span></div></div>
+    </div>
+
+    <!-- 6. Progress -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-top">
+        <span class="progress-label" id="progressLabel">⬆ កំពុង Upload Video...</span>
+        <span class="progress-pct" id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <span class="speed-badge" id="speedBadge" style="display:none">⚡ 0 MB/s</span>
+        <span style="font-size:10px;color:var(--text3)" id="chunkInfo"></span>
+      </div>
+    </div>
+
+    <!-- 7. POST BUTTON -->
+    <button class="post-btn" id="postBtn" onclick="doPost()">
+      <span class="post-btn-icon" id="postBtnIcon">📤</span>
+      <span id="postBtnLabel">Post ទៅ Facebook Page</span>
+    </button>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Facebook SDK loaded dynamically after App ID input -->
+<script>
+// ============================
+// STATE
+// ============================
+let fbAppId = '';
+let currentUser = null;
+let pages = [];
+let selectedPage = null;
+let postType = 'video'; // 'video' | 'reel'
+
+// ============================
+// POST TYPE TOGGLE
+// ============================
+function setPostType(type) {
+  postType = type;
+  const vBtn = document.getElementById('typeVideoBtn');
+  const rBtn = document.getElementById('typeReelBtn');
+  const pBtn = document.getElementById('typePhpBtn');
+  const postBtn = document.getElementById('postBtn');
+  const icon = document.getElementById('postBtnIcon');
+  const label = document.getElementById('postBtnLabel');
+  const phpPanel = document.getElementById('phpPanel');
+
+  vBtn.className = 'post-type-btn';
+  rBtn.className = 'post-type-btn';
+  pBtn.className = 'post-type-btn';
+  phpPanel.classList.remove('show');
+
+  if (type === 'video') {
+    vBtn.className = 'post-type-btn active-video';
+    postBtn.className = 'post-btn';
+    icon.textContent = '📤';
+    label.textContent = 'Post ជា Video ទៅ Facebook Page';
+  } else if (type === 'reel') {
+    rBtn.className = 'post-type-btn active-reel';
+    postBtn.className = 'post-btn reel-mode';
+    icon.textContent = '🎞️';
+    label.textContent = 'Post ជា Reel ទៅ Facebook Page';
+  } else if (type === 'php') {
+    pBtn.className = 'post-type-btn active-php';
+    postBtn.className = 'post-btn php-mode';
+    icon.textContent = '🖥️';
+    label.textContent = 'Upload Video តាម PHP Server (PE)';
+    phpPanel.classList.add('show');
+  }
+}
+
+// ============================
+// INIT FACEBOOK SDK
+// ============================
+function initFB() {
+  fbAppId = document.getElementById('appIdInput').value.trim();
+  if (!fbAppId || !/^\d{10,20}$/.test(fbAppId)) {
+    showToast('⚠️ សូមបញ្ចូល App ID ត្រឹមត្រូវ (10-20 digits)', 'error');
+    return;
+  }
+
+  // Load FB SDK
+  if (!document.getElementById('fb-sdk')) {
+    const s = document.createElement('script');
+    s.id = 'fb-sdk';
+    s.src = 'https://connect.facebook.net/en_US/sdk.js';
+    s.onload = () => {
+      window.FB.init({
+        appId: fbAppId,
+        cookie: true,
+        xfbml: true,
+        version: 'v19.0'
+      });
+      doLogin();
+    };
+    s.onerror = () => showToast('❌ មិនអាច Load Facebook SDK បាន', 'error');
+    document.head.appendChild(s);
+  } else {
+    doLogin();
+  }
+}
+
+function doLogin() {
+  if (typeof FB === 'undefined') { showToast('⚠️ Facebook SDK មិនទាន់ Load', 'error'); return; }
+  FB.login(resp => {
+    if (resp.authResponse) {
+      fetchUserAndPages(resp.authResponse.accessToken);
+    } else {
+      showToast('❌ Login ត្រូវបាន Cancel', 'error');
+    }
+  }, { scope: 'pages_manage_posts,pages_read_engagement,pages_show_list' });
+}
+
+function fetchUserAndPages(token) {
+  // Get user info
+  FB.api('/me', { fields: 'name,picture' }, user => {
+    currentUser = user;
+    const info = document.getElementById('userInfo');
+    info.style.display = 'flex';
+    document.getElementById('userName').textContent = user.name;
+    if (user.picture && user.picture.data) {
+      document.getElementById('avatarWrap').innerHTML = `<img src="${user.picture.data.url}">`;
+    }
+  });
+
+  // Get pages
+  FB.api('/me/accounts', { fields: 'id,name,access_token,picture' }, resp => {
+    if (resp.data && resp.data.length > 0) {
+      pages = resp.data;
+      buildPageSelect();
+      switchToComposer();
+    } else {
+      showToast('⚠️ មិនមាន Page ដែល Manage — ត្រូវការ Page Admin permission', 'error');
+    }
+  });
+}
+
+function buildPageSelect() {
+  const sel = document.getElementById('pageSelect');
+  sel.innerHTML = '<option value="">-- ជ្រើស Page --</option>';
+  pages.forEach(p => {
+    sel.innerHTML += `<option value="${p.id}">${p.name} (${p.id})</option>`;
+  });
+  sel.onchange = () => {
+    selectedPage = pages.find(p => p.id === sel.value) || null;
+    updatePreview();
+  };
+}
+
+function switchToComposer() {
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('composerScreen').style.display = 'block';
+  showToast('✅ ភ្ជាប់ Facebook បានជោគជ័យ!', 'success');
+}
+
+function doLogout() {
+  if (typeof FB !== 'undefined') FB.logout();
+  currentUser = null; pages = []; selectedPage = null;
+  document.getElementById('userInfo').style.display = 'none';
+  document.getElementById('composerScreen').style.display = 'none';
+  document.getElementById('setupScreen').style.display = 'flex';
+  showToast('👋 Logout រួចរាល់', 'success');
+}
+
+// ============================
+// MEDIA HANDLING
+// ============================
+function handleVideo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+
+  // Check duration (max 30 minutes = 1800 seconds)
+  const tempVid = document.createElement('video');
+  tempVid.preload = 'metadata';
+  tempVid.src = url;
+  tempVid.onloadedmetadata = () => {
+    const dur = tempVid.duration;
+    URL.revokeObjectURL(tempVid.src);
+    if (dur > 1800) {
+      const mins = Math.round(dur / 60);
+      showToast(`⚠️ Video មាន ${mins} នាទី — លើស 30 នាទី! សូម Trim ជាមុន`, 'error');
+      input.value = '';
+      return;
+    }
+    // Show duration badge
+    const mins = Math.floor(dur / 60);
+    const secs = Math.floor(dur % 60);
+    const durBadge = document.getElementById('durBadge');
+    if (durBadge) { durBadge.textContent = `⏱ ${mins}:${String(secs).padStart(2,'0')} / 30:00`; durBadge.style.display = 'inline-block'; }
+
+    // Set preview
+    const zone = document.getElementById('videoZone');
+    const preview = document.getElementById('videoPreview');
+    document.getElementById('videoEl').src = URL.createObjectURL(file);
+    document.getElementById('videoName').textContent = `${file.name} · ${formatSize(file.size)} · ${mins}m${secs}s`;
+    document.getElementById('videoPlaceholder').style.display = 'none';
+    preview.classList.add('show');
+    zone.classList.add('has-file');
+    updatePreview();
+  };
+  tempVid.onerror = () => {
+    // fallback: show without duration check
+    const zone = document.getElementById('videoZone');
+    const preview = document.getElementById('videoPreview');
+    document.getElementById('videoEl').src = URL.createObjectURL(file);
+    document.getElementById('videoName').textContent = `${file.name} · ${formatSize(file.size)}`;
+    document.getElementById('videoPlaceholder').style.display = 'none';
+    preview.classList.add('show');
+    zone.classList.add('has-file');
+    updatePreview();
+  };
+}
+
+function handleImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const zone = document.getElementById('imageZone');
+  const preview = document.getElementById('imagePreview');
+  document.getElementById('imageEl').src = url;
+  document.getElementById('imageName').textContent = `${file.name} · ${formatSize(file.size)}`;
+  document.getElementById('imagePlaceholder').style.display = 'none';
+  preview.classList.add('show');
+  zone.classList.add('has-file');
+  updatePreview();
+}
+
+function removeMedia(type) {
+  if (type === 'video') {
+    document.getElementById('videoFile').value = '';
+    document.getElementById('videoPreview').classList.remove('show');
+    document.getElementById('videoPlaceholder').style.display = 'block';
+    document.getElementById('videoZone').classList.remove('has-file');
+    document.getElementById('videoEl').src = '';
+    const db = document.getElementById('durBadge');
+    if (db) { db.style.display='none'; db.textContent=''; }
+  } else {
+    document.getElementById('imageFile').value = '';
+    document.getElementById('imagePreview').classList.remove('show');
+    document.getElementById('imagePlaceholder').style.display = 'block';
+    document.getElementById('imageZone').classList.remove('has-file');
+    document.getElementById('imageEl').src = '';
+  }
+  updatePreview();
+}
+
+// ============================
+// PREVIEW SUMMARY
+// ============================
+function updatePreview() {
+  const vf = document.getElementById('videoFile').files[0];
+  const imgf = document.getElementById('imageFile').files[0];
+  const cap = document.getElementById('captionTop').value;
+  const panel = document.getElementById('previewPanel');
+  if (!selectedPage && !vf && !imgf && !cap) { panel.style.display='none'; return; }
+  panel.style.display = 'block';
+  document.getElementById('pvPage').textContent = selectedPage ? selectedPage.name : '-';
+  document.getElementById('pvVideo').textContent = vf ? `${vf.name} (${formatSize(vf.size)})` : 'មិនទាន់ជ្រើស';
+  document.getElementById('pvImage').textContent = imgf ? imgf.name : 'មិនទាន់ជ្រើស';
+  document.getElementById('pvCaption').textContent = cap ? (cap.length > 60 ? cap.slice(0,60)+'…' : cap) : '-';
+}
+
+// ============================
+// POST (dispatcher)
+// ============================
+async function doPost() {
+  if (postType === 'reel') { doPostReel(); return; }
+  if (postType === 'php')  { doPostPhp(); return; }
+  // 'video' — use chunked resumable upload
+  doPostVideoChunked();
+}
+
+// ============================
+// POST AS VIDEO — CHUNKED RESUMABLE UPLOAD (Fast)
+// ============================
+async function doPostVideoChunked() {
+  if (typeof FB === 'undefined') { showToast('❌ Facebook SDK មិន Ready', 'error'); return; }
+  if (!selectedPage) { showToast('⚠️ សូមជ្រើស Facebook Page', 'error'); return; }
+
+  const videoFile = document.getElementById('videoFile').files[0];
+  if (!videoFile) { showToast('⚠️ សូមដាក់ Video មុន Post', 'error'); return; }
+
+  const captionTop = document.getElementById('captionTop').value.trim();
+  const frameText  = document.getElementById('frameText').value.trim();
+  const fullMsg    = [captionTop, frameText].filter(Boolean).join('\n\n---\n');
+
+  const postBtn = document.getElementById('postBtn');
+  postBtn.disabled = true;
+  postBtn.innerHTML = '<span class="spin">⏳</span> <span>ចាប់ផ្ដើម Chunked Upload...</span>';
+  showProgress(true);
+  document.getElementById('speedBadge').style.display = 'inline-flex';
+  document.getElementById('chunkInfo').textContent = '';
+
+  const CHUNK_SIZE = 50 * 1024 * 1024; // 50 MB per chunk
+  const fileSize   = videoFile.size;
+  const pageId     = selectedPage.id;
+  const token      = selectedPage.access_token;
+  const baseUrl    = `https://graph-video.facebook.com/v19.0/${pageId}/videos`;
+
+  try {
+    // ── Step 1: Start upload session ──
+    postBtn.innerHTML = '<span class="spin">⏳</span> <span>Step 1/3: Init Session...</span>';
+    const startParams = new URLSearchParams({
+      upload_phase: 'start',
+      file_size: fileSize.toString(),
+      access_token: token
+    });
+    const startRes  = await fetch(baseUrl, { method: 'POST', body: startParams });
+    const startData = await startRes.json();
+    if (!startData.upload_session_id) {
+      throw new Error(startData.error ? startData.error.message : 'Session init failed');
+    }
+    const sessionId = startData.upload_session_id;
+    let startOffset = parseInt(startData.start_offset, 10);
+    let endOffset   = parseInt(startData.end_offset, 10);
+
+    // ── Step 2: Transfer chunks ──
+    postBtn.innerHTML = '<span class="spin">⏳</span> <span>Step 2/3: Upload Chunks...</span>';
+    let chunkIndex = 0;
+    let totalChunks = Math.ceil(fileSize / CHUNK_SIZE);
+    let uploadedBytes = 0;
+    let speedStart = Date.now();
+    let speedLoaded = 0;
+
+    while (startOffset < fileSize) {
+      const chunk    = videoFile.slice(startOffset, endOffset);
+      chunkIndex++;
+      const chunkLabel = `Chunk ${chunkIndex}/${totalChunks} · ${formatSize(chunk.size)}`;
+      document.getElementById('chunkInfo').textContent = chunkLabel;
+
+      const fd = new FormData();
+      fd.append('upload_phase', 'transfer');
+      fd.append('upload_session_id', sessionId);
+      fd.append('start_offset', startOffset.toString());
+      fd.append('video_file_chunk', chunk, 'chunk');
+
+      const chunkRes = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', baseUrl, true);
+        xhr.setRequestHeader('Authorization', `OAuth ${token}`);
+        let chunkStart = Date.now();
+        let prevLoaded = 0;
+        xhr.upload.onprogress = (e) => {
+          if (!e.lengthComputable) return;
+          const chunkPct = e.loaded / e.total;
+          const globalLoaded = uploadedBytes + e.loaded;
+          const globalPct = Math.round((globalLoaded / fileSize) * 100);
+          updateProgress(globalPct);
+          // Speed calc
+          const now = Date.now();
+          const dt = (now - chunkStart) / 1000;
+          if (dt > 0.5) {
+            const speed = (e.loaded - prevLoaded) / dt / (1024*1024);
+            document.getElementById('speedBadge').textContent = `⚡ ${speed.toFixed(1)} MB/s`;
+            prevLoaded = e.loaded; chunkStart = now;
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status < 300) { try { resolve(JSON.parse(xhr.responseText)); } catch { resolve({}); } }
+          else { try { reject(new Error(JSON.parse(xhr.responseText).error?.message || 'Chunk HTTP '+xhr.status)); } catch { reject(new Error('Chunk HTTP '+xhr.status)); } }
+        };
+        xhr.onerror = () => reject(new Error('Network error on chunk ' + chunkIndex));
+        xhr.send(fd);
+      });
+
+      uploadedBytes += chunk.size;
+      startOffset = parseInt(chunkRes.start_offset, 10);
+      endOffset   = parseInt(chunkRes.end_offset, 10);
+    }
+
+    // ── Step 3: Finish / Publish ──
+    postBtn.innerHTML = '<span class="spin">⏳</span> <span>Step 3/3: Publishing...</span>';
+    updateProgress(100);
+    document.getElementById('chunkInfo').textContent = 'Finalizing...';
+
+    const finishParams = new URLSearchParams({
+      upload_phase: 'finish',
+      upload_session_id: sessionId,
+      description: fullMsg || ' ',
+      title: captionTop || videoFile.name,
+      access_token: token
+    });
+    const finishRes  = await fetch(baseUrl, { method: 'POST', body: finishParams });
+    const finishData = await finishRes.json();
+
+    showProgress(false);
+    document.getElementById('speedBadge').style.display = 'none';
+    postBtn.disabled = false;
+    postBtn.innerHTML = '<span class="post-btn-icon">📤</span><span>Post ជា Video ទៅ Facebook Page</span>';
+
+    if (finishData.success || finishData.video_id || finishData.id) {
+      showToast(`✅ Post Video ជោគជ័យ! (Chunked Upload)`, 'success');
+      setTimeout(() => {
+        removeMedia('video'); removeMedia('image');
+        document.getElementById('captionTop').value = '';
+        document.getElementById('frameText').value = '';
+        updateCounter('captionTop','counterTop',63206);
+        updateCounter('frameText','counterFrame',63206);
+        updatePreview();
+      }, 2000);
+    } else {
+      showToast(`❌ Publish Error: ${finishData.error ? finishData.error.message : 'Unknown'}`, 'error');
+    }
+
+  } catch(e) {
+    showProgress(false);
+    document.getElementById('speedBadge').style.display = 'none';
+    postBtn.disabled = false;
+    postBtn.innerHTML = '<span class="post-btn-icon">📤</span><span>Post ជា Video ទៅ Facebook Page</span>';
+    showToast('❌ Chunked Upload Error: ' + e.message, 'error');
+  }
+}
+
+// ============================
+// POST AS REEL (3-step)
+// ============================
+async function doPostReel() {
+  if (typeof FB === 'undefined') { showToast('❌ Facebook SDK មិន Ready', 'error'); return; }
+  if (!selectedPage) { showToast('⚠️ សូមជ្រើស Facebook Page', 'error'); return; }
+
+  const videoFile = document.getElementById('videoFile').files[0];
+  if (!videoFile) { showToast('⚠️ សូមដាក់ Video មុន Post ជា Reel', 'error'); return; }
+
+  const captionTop = document.getElementById('captionTop').value.trim();
+  const frameText = document.getElementById('frameText').value.trim();
+  const description = [captionTop, frameText].filter(Boolean).join('\n\n---\n');
+
+  const postBtn = document.getElementById('postBtn');
+  postBtn.disabled = true;
+  postBtn.innerHTML = '<span class="spin">⏳</span> <span>ចាប់ផ្ដើម Upload Reel...</span>';
+  showProgress(true);
+
+  try {
+    // ── Step 1: Initialize Reel upload ──
+    const initRes = await fetch(
+      `https://graph.facebook.com/v19.0/${selectedPage.id}/video_reels?upload_phase=start&access_token=${selectedPage.access_token}`,
+      { method: 'POST' }
+    );
+    const initData = await initRes.json();
+    if (!initData.video_id || !initData.upload_url) {
+      showToast(`❌ Reel Init Failed: ${initData.error ? initData.error.message : 'Unknown'}`, 'error');
+      postBtn.disabled = false;
+      postBtn.innerHTML = '<span class="post-btn-icon">🎞️</span><span>Post ជា Reel ទៅ Facebook Page</span>';
+      showProgress(false);
+      return;
+    }
+
+    const videoId = initData.video_id;
+    const uploadUrl = initData.upload_url;
+
+    // ── Step 2: Upload video binary ──
+    postBtn.innerHTML = '<span class="spin">⏳</span> <span>កំពុង Upload Reel Video...</span>';
+
+    await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', uploadUrl, true);
+      xhr.setRequestHeader('Authorization', `OAuth ${selectedPage.access_token}`);
+      xhr.setRequestHeader('offset', '0');
+      xhr.setRequestHeader('file_size', videoFile.size.toString());
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) updateProgress(Math.round((e.loaded / e.total) * 100));
+      };
+      xhr.onload = () => xhr.status < 300 ? resolve() : reject(new Error('Upload HTTP ' + xhr.status));
+      xhr.onerror = () => reject(new Error('Network error during Reel upload'));
+      xhr.send(videoFile);
+    });
+
+    // ── Step 3: Publish Reel ──
+    postBtn.innerHTML = '<span class="spin">⏳</span> <span>កំពុង Publish Reel...</span>';
+    updateProgress(100);
+
+    const publishParams = new URLSearchParams({
+      upload_phase: 'finish',
+      video_id: videoId,
+      video_state: 'PUBLISHED',
+      description: description || ' ',
+      title: captionTop || videoFile.name,
+      access_token: selectedPage.access_token
+    });
+
+    const pubRes = await fetch(
+      `https://graph.facebook.com/v19.0/${selectedPage.id}/video_reels`,
+      { method: 'POST', body: publishParams }
+    );
+    const pubData = await pubRes.json();
+
+    showProgress(false);
+    postBtn.disabled = false;
+    postBtn.innerHTML = '<span class="post-btn-icon">🎞️</span><span>Post ជា Reel ទៅ Facebook Page</span>';
+
+    if (pubData.success || pubData.id) {
+      showToast(`✅ Post Reel ជោគជ័យ! Video ID: ${videoId}`, 'success');
+      setTimeout(() => {
+        removeMedia('video'); removeMedia('image');
+        document.getElementById('captionTop').value = '';
+        document.getElementById('frameText').value = '';
+        updateCounter('captionTop','counterTop',63206);
+        updateCounter('frameText','counterFrame',63206);
+        updatePreview();
+      }, 2000);
+    } else {
+      showToast(`❌ Reel Publish Error: ${pubData.error ? pubData.error.message : 'Unknown'}`, 'error');
+    }
+
+  } catch (e) {
+    postBtn.disabled = false;
+    postBtn.innerHTML = '<span class="post-btn-icon">🎞️</span><span>Post ជា Reel ទៅ Facebook Page</span>';
+    showProgress(false);
+    showToast('❌ Reel Error: ' + e.message, 'error');
+  }
+}
+
+// ============================
+// POST VIA PHP SERVER ENDPOINT (PE)
+// ============================
+async function doPostPhp() {
+  if (!selectedPage) { showToast('⚠️ សូមជ្រើស Facebook Page', 'error'); return; }
+
+  const videoFile = document.getElementById('videoFile').files[0];
+  if (!videoFile) { showToast('⚠️ សូមដាក់ Video មុន Upload', 'error'); return; }
+
+  const endpointUrl = document.getElementById('phpEndpointUrl').value.trim();
+  if (!endpointUrl || !endpointUrl.startsWith('http')) {
+    showToast('⚠️ សូមបញ្ចូល PHP Server URL ត្រឹមត្រូវ', 'error'); return;
+  }
+
+  const captionTop = document.getElementById('captionTop').value.trim();
+  const frameText  = document.getElementById('frameText').value.trim();
+  const description = [captionTop, frameText].filter(Boolean).join('\n\n---\n');
+
+  const postBtn = document.getElementById('postBtn');
+  postBtn.disabled = true;
+  postBtn.innerHTML = '<span class="spin">⏳</span> <span>កំពុង Upload ទៅ PHP Server...</span>';
+  showProgress(true);
+  document.getElementById('speedBadge').style.display = 'inline-flex';
+  document.getElementById('chunkInfo').textContent = 'Connecting to PHP server...';
+
+  try {
+    const fd = new FormData();
+    fd.append('video',        videoFile, videoFile.name);
+    fd.append('access_token', selectedPage.access_token);
+    fd.append('page_id',      selectedPage.id);
+    fd.append('description',  description || ' ');
+    fd.append('title',        captionTop || videoFile.name);
+
+    let speedStart = Date.now();
+    let prevLoaded = 0;
+
+    const result = await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', endpointUrl, true);
+      xhr.upload.onprogress = (e) => {
+        if (!e.lengthComputable) return;
+        const pct = Math.round((e.loaded / e.total) * 100);
+        updateProgress(pct);
+        const now = Date.now();
+        const dt = (now - speedStart) / 1000;
+        if (dt > 0.5) {
+          const speed = (e.loaded - prevLoaded) / dt / (1024*1024);
+          document.getElementById('speedBadge').textContent = `⚡ ${speed.toFixed(1)} MB/s`;
+          prevLoaded = e.loaded; speedStart = now;
+        }
+        document.getElementById('chunkInfo').textContent = `${formatSize(e.loaded)} / ${formatSize(e.total)}`;
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try { resolve(JSON.parse(xhr.responseText)); }
+          catch { resolve({ success: true }); }
+        } else {
+          try { reject(new Error(JSON.parse(xhr.responseText).error || 'PHP Server HTTP ' + xhr.status)); }
+          catch { reject(new Error('PHP Server HTTP ' + xhr.status)); }
+        }
+      };
+      xhr.onerror = () => reject(new Error('Network Error — Cannot reach PHP server'));
+      xhr.send(fd);
+    });
+
+    showProgress(false);
+    document.getElementById('speedBadge').style.display = 'none';
+    postBtn.disabled = false;
+    postBtn.innerHTML = '<span class="post-btn-icon">🖥️</span><span>Upload Video តាម PHP Server (PE)</span>';
+
+    if (result.success || result.video_id || result.id) {
+      const vid = result.video_id || result.id || '';
+      showToast(`✅ PHP Upload ជោគជ័យ!${vid ? ' ID: '+vid : ''}`, 'success');
+      setTimeout(() => {
+        removeMedia('video'); removeMedia('image');
+        document.getElementById('captionTop').value = '';
+        document.getElementById('frameText').value = '';
+        updateCounter('captionTop','counterTop',63206);
+        updateCounter('frameText','counterFrame',63206);
+        updatePreview();
+      }, 2000);
+    } else {
+      showToast(`❌ PHP Server Error: ${result.error || 'Unknown response'}`, 'error');
+    }
+
+  } catch(e) {
+    showProgress(false);
+    document.getElementById('speedBadge').style.display = 'none';
+    postBtn.disabled = false;
+    postBtn.innerHTML = '<span class="post-btn-icon">🖥️</span><span>Upload Video តាម PHP Server (PE)</span>';
+    showToast('❌ PHP Upload Error: ' + e.message, 'error');
+  }
+}
+
+// ============================
+// HELPERS
+// ============================
+function updateCounter(id, cid, max) {
+  const v = document.getElementById(id).value.length;
+  const c = document.getElementById(cid);
+  c.textContent = `${v.toLocaleString()} / ${max.toLocaleString()}`;
+  c.className = 'char-counter' + (v > max*0.9 ? (v > max ? ' over' : ' warn') : '');
+  updatePreview();
+}
+
+function showProgress(show) {
+  document.getElementById('progressWrap').classList.toggle('show', show);
+  if (!show) { updateProgress(0); document.getElementById('chunkInfo').textContent = ''; }
+}
+
+function updateProgress(pct) {
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  const lbl = document.getElementById('progressLabel');
+  if (pct === 100) lbl.textContent = '✅ Upload រួចរាល់!';
+  else if (pct === 0) lbl.textContent = '⬆ កំពុង Upload Video...';
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  if (bytes < 1024*1024*1024) return (bytes/(1024*1024)).toFixed(1) + ' MB';
+  return (bytes/(1024*1024*1024)).toFixed(2) + ' GB';
+}
+
+let toastTimer;
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// Allow drop on media zones
+document.addEventListener('DOMContentLoaded', () => {
+  setupDrop('videoZone', 'videoFile', 'video/', handleVideo);
+  setupDrop('imageZone', 'imageFile', 'image/', handleImage);
+});
+
+function setupDrop(zoneId, inputId, accept, handler) {
+  const zone = document.getElementById(zoneId);
+  if (!zone) return;
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = 'var(--blue2)'; });
+  zone.addEventListener('dragleave', () => { zone.style.borderColor = ''; });
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.style.borderColor = '';
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith(accept)) {
+      const input = document.getElementById(inputId);
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+      handler(input);
+    }
+  });
+}
+</script>
+</body>
+</html>
